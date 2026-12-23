@@ -1,0 +1,501 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Student Results Portal</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    min-height: 100vh;
+    padding: 25px;
+    color: #222;
+    background:
+        linear-gradient(rgba(255,255,255,.82), rgba(255,255,255,.90)),
+        url("image.webp") center center / cover fixed no-repeat;
+}
+
+.container {
+    max-width: 1000px;
+    margin: auto;
+}
+
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-bottom: 35px;
+}
+
+.header h1 {
+    font-size: 25px;
+}
+
+.search-section {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.search-section label {
+    font-weight: bold;
+}
+
+input {
+    padding: 11px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    width: 180px;
+    text-transform: uppercase;
+}
+
+button {
+    padding: 11px 20px;
+    border: none;
+    border-radius: 5px;
+    background: #2563eb;
+    color: white;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+button:disabled {
+    background: #aaa;
+    cursor: not-allowed;
+}
+
+.error {
+    color: red;
+    text-align: right;
+    margin-top: 10px;
+    display: none;
+}
+
+#results {
+    display: none;
+    margin-top: 30px;
+}
+
+.section-title {
+    font-size: 22px;
+    margin-bottom: 20px;
+    color: #1e293b;
+}
+
+.student-details,
+.summary {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 15px;
+    margin-bottom: 30px;
+}
+
+.detail-card,
+.summary-card {
+    background: rgba(255,255,255,.95);
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    padding: 18px;
+}
+
+.detail-card p,
+.summary-card p {
+    color: #64748b;
+    font-size: 13px;
+    margin-bottom: 8px;
+}
+
+.detail-card h3 {
+    font-size: 17px;
+}
+
+.table-container {
+    overflow-x: auto;
+    background: white;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 25px;
+}
+
+th, td {
+    padding: 14px;
+    border: 1px solid #ddd;
+    text-align: left;
+}
+
+th {
+    background: #f1f5f9;
+}
+
+tbody tr:nth-child(even) {
+    background: #f8fafc;
+}
+
+.pass {
+    color: green;
+    font-weight: bold;
+}
+
+.fail {
+    color: red;
+    font-weight: bold;
+}
+
+.summary-card h2 {
+    font-size: 23px;
+}
+
+.overall-pass {
+    color: green;
+}
+
+.overall-fail {
+    color: red;
+}
+
+@media(max-width:650px) {
+    body {
+        padding: 15px;
+        background-attachment: scroll;
+    }
+
+    .header {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .search-section {
+        width: 100%;
+        flex-wrap: wrap;
+    }
+
+    input {
+        flex: 1;
+        min-width: 120px;
+    }
+
+    .student-details,
+    .summary {
+        grid-template-columns: 1fr;
+    }
+
+    th, td {
+        padding: 11px;
+        font-size: 13px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="header">
+
+        <h1>Student Results Portal</h1>
+
+        <div>
+            <div class="search-section">
+
+                <label for="rollNumber">Roll Number</label>
+
+                <input
+                    type="text"
+                    id="rollNumber"
+                    placeholder="Enter Roll Number"
+                    maxlength="30"
+                >
+
+                <button id="enterBtn" disabled>
+                    Enter
+                </button>
+
+            </div>
+
+            <p class="error" id="errorMessage"></p>
+        </div>
+
+    </div>
+
+    <div id="results">
+
+        <h2 class="section-title">Student Details</h2>
+
+        <div class="student-details">
+
+            <div class="detail-card">
+                <p>Student Name</p>
+                <h3 id="studentName"></h3>
+            </div>
+
+            <div class="detail-card">
+                <p>Student Year</p>
+                <h3 id="studentYear"></h3>
+            </div>
+
+            <div class="detail-card">
+                <p>Student Semester</p>
+                <h3 id="studentSemester"></h3>
+            </div>
+
+        </div>
+
+        <h2 class="section-title">Subject-wise Results</h2>
+
+        <div class="table-container">
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Subject Name</th>
+                        <th>Marks (Out of 100)</th>
+                        <th>Result</th>
+                    </tr>
+                </thead>
+
+                <tbody id="subjectTable"></tbody>
+            </table>
+
+        </div>
+
+        <h2 class="section-title">Result Summary</h2>
+
+        <div class="summary">
+
+            <div class="summary-card">
+                <p>Total Marks</p>
+                <h2 id="totalMarks"></h2>
+            </div>
+
+            <div class="summary-card">
+                <p>Percentage</p>
+                <h2 id="percentage"></h2>
+            </div>
+
+            <div class="summary-card">
+                <p>Overall Result</p>
+                <h2 id="overallResult"></h2>
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+
+// SUBJECT DATA
+
+const subjects = [
+    {name: "AWP", marks: 45},
+    {name: "ADICA", marks: 47},
+    {name: "ITC", marks: 59},
+    {name: "MEFA", marks: 76},
+    {name: "Subject 5", marks: 55},
+    {name: "Subject 6", marks: 62},
+    {name: "Subject 7", marks: 48},
+    {name: "Subject 8", marks: 35},
+    {name: "Subject 9", marks: 65},
+    {name: "Subject 10", marks: 58}
+];
+
+
+// STUDENT DATA
+
+const students = {
+
+    "24AK1A0401": {
+        name: "Aarav Sharma",
+        year: "3rd Year",
+        semester: "1st Semester"
+    },
+
+    "24AK1A0402": {
+        name: "Priya Reddy",
+        year: "3rd Year",
+        semester: "1st Semester"
+    },
+
+    "24AK1A0403": {
+        name: "Rahul Kumar",
+        year: "2nd Year",
+        semester: "2nd Semester"
+    }
+
+};
+
+
+// HTML ELEMENTS
+
+const rollInput = document.getElementById("rollNumber");
+const enterBtn = document.getElementById("enterBtn");
+const errorMessage = document.getElementById("errorMessage");
+const results = document.getElementById("results");
+
+
+// ROLL NUMBER VALIDATION
+
+function validateRollNumber() {
+
+    const roll = rollInput.value.trim();
+
+    const valid = /^[a-zA-Z0-9]{10,}$/.test(roll);
+
+    enterBtn.disabled = !valid;
+
+    errorMessage.style.display = "none";
+    results.style.display = "none";
+
+}
+
+rollInput.addEventListener("input", validateRollNumber);
+
+
+// ENTER KEY SUPPORT
+
+rollInput.addEventListener("keydown", function(event) {
+
+    if (event.key === "Enter" && !enterBtn.disabled) {
+        showResults();
+    }
+
+});
+
+
+// SHOW STUDENT RESULTS
+
+function showResults() {
+
+    const roll = rollInput.value.trim().toUpperCase();
+
+    if (!/^[A-Z0-9]{10,}$/.test(roll)) {
+
+        errorMessage.textContent =
+            "Please enter a valid roll number.";
+
+        errorMessage.style.display = "block";
+        results.style.display = "none";
+
+        return;
+    }
+
+    const student = students[roll];
+
+    if (!student) {
+
+        errorMessage.textContent =
+            "Student not found! Please check your roll number.";
+
+        errorMessage.style.display = "block";
+        results.style.display = "none";
+
+        return;
+    }
+
+    errorMessage.style.display = "none";
+
+
+    // DISPLAY STUDENT DETAILS
+
+    document.getElementById("studentName").textContent =
+        student.name;
+
+    document.getElementById("studentYear").textContent =
+        student.year;
+
+    document.getElementById("studentSemester").textContent =
+        student.semester;
+
+
+    // GENERATE SUBJECT TABLE
+
+    const table = document.getElementById("subjectTable");
+
+    table.innerHTML = "";
+
+    let total = 0;
+    let hasFailed = false;
+
+    subjects.forEach(subject => {
+
+        const passed = subject.marks >= 40;
+
+        total += subject.marks;
+
+        if (!passed) {
+            hasFailed = true;
+        }
+
+        const row = document.createElement("tr");
+
+        const nameCell = document.createElement("td");
+        const marksCell = document.createElement("td");
+        const resultCell = document.createElement("td");
+
+        nameCell.textContent = subject.name;
+
+        marksCell.textContent = subject.marks;
+
+        resultCell.textContent = passed ? "PASS" : "FAIL";
+
+        resultCell.className = passed ? "pass" : "fail";
+
+        row.append(nameCell, marksCell, resultCell);
+
+        table.appendChild(row);
+
+    });
+
+
+    // CALCULATE TOTAL AND PERCENTAGE
+
+    const percentage = (total / 1000) * 100;
+
+    document.getElementById("totalMarks").textContent =
+        total + " / 1000";
+
+    document.getElementById("percentage").textContent =
+        percentage.toFixed(2) + "%";
+
+
+    // OVERALL RESULT
+
+    const overall = document.getElementById("overallResult");
+
+    overall.textContent = hasFailed ? "FAIL" : "PASS";
+
+    overall.className = hasFailed
+        ? "overall-fail"
+        : "overall-pass";
+
+
+    // DISPLAY RESULTS
+
+    results.style.display = "block";
+
+}
+
+
+// ENTER BUTTON
+
+enterBtn.addEventListener("click", showResults);
+
+</script>
+
+</body>
+</html>
